@@ -1,5 +1,11 @@
 repositories {
-  jcenter()
+  // 2026-12-31 Joy Ziteng https://github.com/joyziteng
+  // "Dependency Dashboard": https://github.com/Nitrael86/renovate_issue_1_6323/issues/12
+  // jcenter() was the only repository, and JCenter has been shut down — it now
+  // merely 301-redirects to Maven Central, which Renovate's dependency lookup
+  // does not follow («Failed to look up maven package … no-result» for zt-zip
+  // and guice in the dashboard). Maven Central serves all three dependencies.
+  mavenCentral()
 }
 
 version = currentVersion
@@ -16,7 +22,12 @@ configurations {
 dependencies {
   abc group: 'com.google.guava',   name: 'guava', version: abc_gva, classifier: patchCoverage('nt')
   abc group: 'org.zeroturnaround', name: 'zt-zip', version: zt_ver, ext: 'jar'
-  implementation 'com.google.inject:guice:7.0.0:no_aop'
+  // 2026-12-31 Joy Ziteng https://github.com/joyziteng
+  // The `no_aop` classifier only existed up to guice 4.2.3 on JCenter; from
+  // guice 5 onwards the AOP classes were removed from the core, so the plain
+  // jar *is* the no-AOP build — and `guice-7.0.0-no_aop.jar` 404s on Maven
+  // Central, which is the other half of the dashboard's lookup failures.
+  implementation 'com.google.inject:guice:7.0.0'
 }
 configurations.abc {
   ext.destination = 'gradle/abc'
